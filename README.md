@@ -21,4 +21,9 @@
 ![5](./pics/light.png)
 ![6](./pics/gruvbox.png)
 
+<<<<<<< HEAD
 wow2
+||||||| c88061c
+=======
+wow
+>>>>>>> check-gitos
