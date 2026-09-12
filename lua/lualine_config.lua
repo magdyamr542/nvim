@@ -3,7 +3,7 @@ require('lualine').setup {
         icons_enabled = false,
         component_separators = '|',
         section_separators = '',
-        theme = 'onedark',
+        theme = require('lualine.themes.onedark'),
     },
     sections = {
         lualine_c = {

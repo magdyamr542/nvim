@@ -10,14 +10,16 @@ require("mason-lspconfig").setup {
 -- after the language server attaches to the current buffer
 local on_attach = function(_, bufnr)
     -- Enable completion triggered by <c-x><c-o>
-    vim.api.nvim_buf_set_option(bufnr, 'omnifunc', 'v:lua.vim.lsp.omnifunc')
+    vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
     -- Mappings.
     -- See `:help vim.lsp.*` for documentation on any of the below functions
     local builtin = require('telescope.builtin')
     local bufopts = { noremap = true, silent = true, buffer = bufnr }
     vim.keymap.set('n', 'fd', vim.lsp.buf.definition, bufopts)
-    vim.keymap.set('n', 'gh', vim.lsp.buf.hover, bufopts)
+    vim.keymap.set('n', 'gh', function()
+        vim.lsp.buf.hover({ border = "rounded" })
+    end, bufopts)
     vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help, bufopts)
     vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, bufopts)
     vim.keymap.set('n', '<leader>gd', builtin.lsp_implementations, bufopts)
@@ -49,23 +51,22 @@ local default_diagnostic_config = {
     },
 }
 vim.diagnostic.config(default_diagnostic_config)
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
-    border = "rounded",
-})
 
--- Use a loop to conveniently call 'setup' on multiple servers and
--- map buffer local keybindings when the language server attaches
+-- Extend nvim-lspconfig's server defaults with shared capabilities and
+-- buffer-local mappings, then enable each server through Neovim's native API.
 local servers = { 'pyright', 'ts_ls', 'gopls', "jsonls" }
-local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
+local capabilities = require('cmp_nvim_lsp').default_capabilities()
 for _, lsp in pairs(servers) do
-    require('lspconfig')[lsp].setup {
+    vim.lsp.config(lsp, {
         on_attach = on_attach,
         capabilities = capabilities
-    }
+    })
 end
 
 -- lua lsp
-require 'lspconfig'.lua_ls.setup {
+vim.lsp.config('lua_ls', {
+    on_attach = on_attach,
+    capabilities = capabilities,
     settings = {
         Lua = {
             diagnostics = {
@@ -74,16 +75,18 @@ require 'lspconfig'.lua_ls.setup {
             },
         },
     },
-}
+})
 
 -- yaml lsp
-local yaml_on_attach = function(client, _)
+local yaml_on_attach = function(client, bufnr)
+    on_attach(client, bufnr)
     if client.name == "yamlls" then
-        client.server_capabilities.document_formatting = true
+        client.server_capabilities.documentFormattingProvider = true
     end
 end
-require('lspconfig').yamlls.setup {
+vim.lsp.config('yamlls', {
     on_attach = yaml_on_attach,
+    capabilities = capabilities,
     settings = {
         yaml = {
             schemas = {
@@ -93,12 +96,21 @@ require('lspconfig').yamlls.setup {
             },
         },
     }
-}
+})
 
 -- rust lsp
-require 'lspconfig'.rust_analyzer.setup {
+vim.lsp.config('rust_analyzer', {
     cmd = { "rust-analyzer" }, -- use system installed rust-analyzer
     on_attach = on_attach,
     capabilities = capabilities
-}
+})
 
+vim.lsp.enable({
+    'pyright',
+    'ts_ls',
+    'gopls',
+    'jsonls',
+    'lua_ls',
+    'yamlls',
+    'rust_analyzer',
+})
