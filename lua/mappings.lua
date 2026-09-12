@@ -54,9 +54,6 @@ map('v', '<c-k><c-u>', '<Plug>(comment_toggle_linewise_visual)')
 -- close vim
 map('n', '<c-w><c-w>', ':lua require("helper").CloseVim()<CR>')
 
--- install plugins
-map('n', '<leader>i', '<CMD> PackerInstall<CR>')
-
 -- replace fast
 map('n', '<leader>S', ':%s//g<LEFT><LEFT>')
 map('n', '<leader>s', ':lua require("helper").ReplaceAll()<CR>')

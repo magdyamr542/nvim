@@ -1,4 +1,13 @@
+-- The plugin itself is installed read-only via Nix, so compiled parsers
+-- can't live inside it; install them into the writable data dir instead.
+-- Must be prepended to runtimepath so it's found before the read-only plugin dir.
+local parser_install_dir = vim.fn.stdpath('data') .. '/site'
+vim.fn.mkdir(parser_install_dir, 'p')
+vim.opt.runtimepath:prepend(parser_install_dir)
+
 require 'nvim-treesitter.configs'.setup {
+  parser_install_dir = parser_install_dir,
+
   -- A list of parser names, or "all"
   ensure_installed = { "javascript", "python", "typescript", "json", "html", "go", "vim", "lua", "c", "rust" },
 
